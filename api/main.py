@@ -3,7 +3,6 @@ import numpy as np
 import os
 import logging
 
-
 from fastapi import (
     FastAPI,
     HTTPException,
@@ -13,7 +12,9 @@ from fastapi import (
 )
 
 from fastapi.responses import Response #定义HTTP相应
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.cors import (
+    CORSMiddleware,
+)
 from pydantic import ValidationError #捕获Pydantic校验异常
 
 from integrate import (
@@ -42,7 +43,7 @@ allowed_origins=os.getenv(
 #跨域配置(os.getenv读环境变量)
 app.add_middleware(
     CORSMiddleware,
-    alow_origins=[
+    allow_origins=[
         origin.strip()
         for origin in allowed_origins.split(",")
         if origin.strip()
