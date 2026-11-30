@@ -316,12 +316,11 @@ def remove_watermark(
             bgr,
             **detect_kwargs
         )
+        #若debug===True->检测函数返回元组
+        if isinstance(detected, tuple):
+            detected = detected[0]
 
-    #若debug===True->检测函数返回元组
-    if isinstance(detected, tuple):
-        detected = detected[0]
-
-    mask = cv2.bitwise_or(mask, detected)
+        mask = cv2.bitwise_or(mask, detected)
 
     # 4. 根据掩膜修复图像
     return repair_by_mask(

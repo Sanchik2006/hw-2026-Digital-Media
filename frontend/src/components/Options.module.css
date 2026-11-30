@@ -1,0 +1,180 @@
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    font-size: 24px;
+}
+
+.section h2,
+.section h3 {
+    font-size: 24px;
+    font-weight: normal;
+}
+
+.sectionTitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.section label {
+    cursor: pointer;
+}
+
+.rangeField {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.rangeHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.rangeField input[type="range"] {
+    width: 100%;
+}
+
+.section input[type="range"] {
+    appearance: none;
+    height: 24px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.section input[type="range"]::-webkit-slider-runnable-track {
+    height: 3px;
+    background: var(--foreground);
+}
+
+.section input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 24px;
+    margin-top: -10px;
+    border: 2px solid var(--background);
+    outline: 1px solid var(--foreground);
+    border-radius: 0;
+    background: var(--foreground);
+}
+
+.section input[type="range"]::-moz-range-track {
+    height: 3px;
+    background: var(--foreground);
+}
+
+.section input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 22px;
+    border-radius: 0;
+    background: var(--foreground);
+    border: 2px solid var(--background);
+}
+
+.section input[type="checkbox"],
+.section input[type="radio"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--foreground);
+    background: var(--background);
+    vertical-align: middle;
+    margin-right: 6px;
+    cursor: pointer;
+}
+
+.section input[type="checkbox"]:checked::before,
+.section input[type="radio"]:checked::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: var(--foreground);
+}
+
+.section input:focus-visible {
+    outline: 2px dashed var(--foreground);
+    outline-offset: 3px;
+}
+
+.section input[type="text"],
+.section select {
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+    border: 2px solid var(--foreground);
+    border-radius: 0;
+    background: var(--background);
+}
+
+.presetGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.presetGrid button {
+    font-size: 24px;
+    padding: 8px;
+}
+
+.active {
+    background: var(--foreground);
+    color: var(--background);
+}
+
+.customToggle {
+    padding-top: 16px;
+    border-top: 2px solid var(--foreground);
+}
+
+.customPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 16px;
+    background: var(--panel);
+    border: 1px solid var(--foreground);
+}
+
+.customPanel>section+section {
+    padding-top: 20px;
+    border-top: 1px dashed var(--foreground);
+}
+
+.watermarkCard {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--foreground);
+    background: var(--background);
+}
+
+.watermarkCard button {
+    font-size: 12px;
+}
+
+.details {
+    padding: 12px;
+    border: 1px dashed var(--foreground);
+}
+
+.details summary {
+    cursor: pointer;
+}
+
+.details[open]>*+* {
+    margin-top: 16px;
+}

@@ -1,3 +1,23 @@
+@font-face {
+  font-family: "Ark Pixel";
+  src: url("/fonts/ark-pixel.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --panel: #f2f2f2;
+  --muted: #777777;
+  --border: #111111;
+
+  --content-width: 960px;
+
+  --font-pixel: "Ark Pixel", monospace;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -5,11 +25,12 @@
 }
 
 body {
-  font-family:
-    Arial,
-    "PingFang SC",
-    "Microsoft YaHei",
-    sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  line-height: 1.5;
 }
 
 button,
@@ -17,4 +38,26 @@ input,
 select,
 textarea {
   font: inherit;
+  color: inherit;
+  accent-color: var(--foreground);
+}
+
+button {
+  padding: 8px 16px;
+
+  background: var(--background);
+  border: 2px solid var(--border);
+  border-radius: 0;
+
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }

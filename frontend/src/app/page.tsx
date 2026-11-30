@@ -8,106 +8,149 @@ import {
   processImage,
 } from "@/lib/api";
 
+import {
+  cloneConfig,
+  EMPTY_CONFIG,
+  DEFAULT_REMOVE,
+} from "@/lib/config";
+
 import type {
   PipelineConfig,
   PresetCollection,
   PresetName,
   EditorMode,
+  WatermarkRegion,
 } from "@/types/pipeline";
+
+import ImagePreview from "@/components/ImagePreview";
+import BasicOptions from "@/components/BasicOptions";
+import CustomOptions from "@/components/CustomOptions";
 
 import styles from "./page.module.css";
 
-// 固定预设名称
-const PRESET_LABELS: Record<PresetName, string> = {
-  original: "原始图片",
-  light: "轻度包浆",
-  medium: "中度包浆",
-  heavy: "重度包浆",
-  ancient: "远古包浆",
-};
+// 自动管理图片ObjectURL
+function useObjectUrl(blob: Blob | null) {
+  const [url, setUrl] = useState<string | null>(null);
 
-// 默认空配置
-const EMPTY_CONFIG: PipelineConfig = {
-  remove_params: null,
-  rotate_params: null,
-  noise_params: null,
-  watermark_params: null,
-  compress_params: null,
-};
+  useEffect(() => {
+    if (!blob) {
+      setUrl(null);
+      return;
+    }
+
+    const nextUrl = URL.createObjectURL(blob);
+
+    setUrl(nextUrl);
+
+    return () => URL.revokeObjectURL(nextUrl);
+  }, [blob]);
+
+  return url;
+}
 
 export default function Home() {
   // 图片状态
   const [file, setFile] = useState<File | null>(null);
+  const [resultBlob, setResultBlob] = useState<Blob | null>(null);
 
-  const [originalUrl, setOriginalUrl] =
-    useState<string | null>(null);
+  const originalUrl = useObjectUrl(file);
+  const resultUrl = useObjectUrl(resultBlob);
 
-  const [resultBlob, setResultBlob] =
-    useState<Blob | null>(null);
-
-  const [resultUrl, setResultUrl] =
-    useState<string | null>(null);
-
-  // 配方状态
-  const [mode, setMode] =
-    useState<EditorMode>("preset");
+  // 基础配方状态
+  const [mode, setMode] = useState<EditorMode>("year");
+  const [age, setAge] = useState(15);
+  const [presetName, setPresetName] =
+    useState<PresetName>("medium");
 
   const [presets, setPresets] =
     useState<PresetCollection | null>(null);
 
-  const [presetName, setPresetName] =
-    useState<PresetName>("medium");
+  const [baseConfig, setBaseConfig] =
+    useState<PipelineConfig | null>(null);
 
-  const [age, setAge] = useState(15);
+  // 自定义配方状态
+  const [isCustom, setIsCustom] = useState(false);
 
   const [customConfig, setCustomConfig] =
-    useState<PipelineConfig>({
-      ...EMPTY_CONFIG,
-    });
+    useState<PipelineConfig>(
+      cloneConfig(EMPTY_CONFIG)
+    );
+
+  // 手动去水印框选状态
+  const [selecting, setSelecting] = useState(false);
 
   // 请求状态
+  const [loadingConfig, setLoadingConfig] = useState(true);
   const [processing, setProcessing] = useState(false);
-
   const [error, setError] = useState("");
 
   // 获取固定预设
   useEffect(() => {
+    let cancelled = false;
+
     getPresets()
-      .then(setPresets)
-      .catch(err => setError(err.message));
+      .then(data => {
+        if (!cancelled) setPresets(data);
+      })
+      .catch(err => {
+        if (!cancelled) setError(err.message);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // 创建及释放原图URL
+  // 根据基础选项更新配方
   useEffect(() => {
-    if (!file) {
-      setOriginalUrl(null);
-      return;
+    let cancelled = false;
+
+    setLoadingConfig(true);
+    setBaseConfig(null);
+
+    async function loadConfig() {
+      try {
+        let config: PipelineConfig;
+
+        if (mode === "year") {
+          config = await getYearPreset(age);
+        } else {
+          if (!presets) return;
+
+          config = presets[presetName];
+        }
+
+        if (cancelled) return;
+
+        setBaseConfig(cloneConfig(config));
+        setCustomConfig(cloneConfig(config));
+        setSelecting(false);
+        setError("");
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "配方加载失败"
+          );
+        }
+      } finally {
+        if (!cancelled) setLoadingConfig(false);
+      }
     }
 
-    const url = URL.createObjectURL(file);
+    // 防止快速拖动年份滑块时频繁请求
+    const timer = setTimeout(loadConfig, 180);
 
-    setOriginalUrl(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
-  // 创建及释放结果URL
-  useEffect(() => {
-    if (!resultBlob) {
-      setResultUrl(null);
-      return;
-    }
-
-    const url = URL.createObjectURL(resultBlob);
-
-    setResultUrl(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [resultBlob]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [mode, age, presetName, presets]);
 
   // 选择图片
-  function handleSelectFile(selected: File | undefined) {
-    if (!selected || processing) return;
+  function handleSelectFile(selected: File) {
+    if (processing) return;
 
     if (!selected.type.startsWith("image/")) {
       setError("请选择图片文件");
@@ -121,41 +164,113 @@ export default function Home() {
 
     setFile(selected);
     setResultBlob(null);
+    setSelecting(false);
     setError("");
+
+    // 原来的框选区域不适用于新图片
+    setCustomConfig(prev => ({
+      ...prev,
+      remove_params: prev.remove_params
+        ? {
+          ...prev.remove_params,
+          regions: [],
+        }
+        : null,
+    }));
   }
 
-  // 获取当前模式对应的配方
-  async function getCurrentConfig(): Promise<PipelineConfig> {
-    switch (mode) {
-      case "preset":
-        if (!presets) {
-          throw new Error("预设配方尚未加载");
-        }
+  // 监听粘贴图片
+  useEffect(() => {
+    function handlePaste(e: ClipboardEvent) {
+      if (processing) return;
 
-        return presets[presetName];
+      const target = e.target;
 
-      case "year":
-        return await getYearPreset(age);
+      // 编辑文字时不拦截粘贴
+      if (
+        target instanceof HTMLElement &&
+        (
+          target.matches("input, textarea") ||
+          target.isContentEditable
+        )
+      ) {
+        return;
+      }
 
-      case "custom":
-        return customConfig;
+      const item = Array.from(
+        e.clipboardData?.items ?? []
+      ).find(item => item.type.startsWith("image/"));
+
+      const pastedFile = item?.getAsFile();
+
+      if (pastedFile) {
+        e.preventDefault();
+        handleSelectFile(pastedFile);
+      }
     }
+
+    window.addEventListener("paste", handlePaste);
+
+    return () =>
+      window.removeEventListener("paste", handlePaste);
+  }, [processing]);
+
+  // 开启或关闭自定义
+  function handleCustomChange(enabled: boolean) {
+    if (enabled && !baseConfig) return;
+
+    if (enabled && baseConfig) {
+      setCustomConfig(cloneConfig(baseConfig));
+    }
+
+    setIsCustom(enabled);
+    setSelecting(false);
+  }
+
+  // 恢复当前基础配方
+  function handleReset() {
+    if (!baseConfig) return;
+
+    setCustomConfig(cloneConfig(baseConfig));
+    setSelecting(false);
+  }
+
+  // 添加手动去水印区域
+  function handleAddRegion(region: WatermarkRegion) {
+    setCustomConfig(prev => ({
+      ...prev,
+      remove_params: {
+        ...DEFAULT_REMOVE,
+        ...prev.remove_params,
+        regions: [
+          ...(prev.remove_params?.regions ?? []),
+          region,
+        ],
+      },
+    }));
   }
 
   // 生成图片
   async function handleGenerate() {
-    if (!file || processing) return;
+    if (
+      !file ||
+      !baseConfig ||
+      processing ||
+      loadingConfig
+    ) {
+      return;
+    }
 
     setProcessing(true);
+    setSelecting(false);
     setError("");
 
     try {
-      const config = await getCurrentConfig();
-
-      const blob = await processImage(
-        file,
-        config
+      const config = cloneConfig(
+        isCustom ? customConfig : baseConfig
       );
+
+      const blob = await processImage(file, config);
 
       setResultBlob(blob);
     } catch (err) {
@@ -176,278 +291,109 @@ export default function Home() {
     const a = document.createElement("a");
 
     a.href = resultUrl;
-
     a.download =
       `${file.name.replace(/\.[^.]+$/, "")}_patina.png`;
 
     a.click();
   }
 
-  // 重置自定义参数
-  function handleReset() {
-    setCustomConfig({ ...EMPTY_CONFIG });
-  }
-
   return (
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>包浆图片生成器</h1>
-        <p>让你的图片拥有互联网流传的痕迹</p>
       </header>
 
       <div className={styles.workspace}>
-        {/* 左侧操作面板 */}
+        {/* 左侧图片工作区 */}
+        <div className={styles.previewArea}>
+          <ImagePreview
+            originalUrl={originalUrl}
+            resultUrl={resultUrl}
+            disabled={processing}
+            selecting={isCustom && selecting}
+            regions={
+              isCustom
+                ? customConfig.remove_params?.regions ?? []
+                : []
+            }
+            onSelectFile={handleSelectFile}
+            onAddRegion={handleAddRegion}
+            onDownload={handleDownload}
+          />
+
+          {file && (
+            <div className={styles.fileInfo}>
+              <span>{file.name}</span>
+
+              <span>
+                {(file.size / 1024).toFixed(1)} KB
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* 右侧参数工作区 */}
         <aside className={styles.sidebar}>
+          <h2 className={styles.sidebarTitle}>
+            参数
+          </h2>
+
           <fieldset
             disabled={processing}
             className={styles.controls}
           >
-            <section className={styles.section}>
-              <h2>上传图片</h2>
+            <BasicOptions
+              mode={mode}
+              age={age}
+              presetName={presetName}
+              isCustom={isCustom}
+              onModeChange={setMode}
+              onAgeChange={setAge}
+              onPresetChange={setPresetName}
+              onCustomChange={handleCustomChange}
+            />
 
-              <label className={styles.upload}>
-                {file
-                  ? file.name
-                  : "点击选择图片"}
-
-                <input
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={e => {
-                    handleSelectFile(
-                      e.target.files?.[0]
-                    );
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-            </section>
-
-            <section className={styles.section}>
-              <h2>包浆模式</h2>
-
-              <div className={styles.tabs}>
-                {(
-                  [
-                    ["preset", "固定预设"],
-                    ["year", "流传年份"],
-                    ["custom", "自定义"],
-                  ] as const
-                ).map(([value, label]) => (
-                  <button
-                    key={value}
-                    className={
-                      mode === value
-                        ? styles.active
-                        : ""
-                    }
-                    onClick={() => setMode(value)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* 固定预设 */}
-            {mode === "preset" && (
-              <section className={styles.section}>
-                {(
-                  Object.keys(PRESET_LABELS) as PresetName[]
-                ).map(name => (
-                  <button
-                    key={name}
-                    className={
-                      presetName === name
-                        ? styles.active
-                        : ""
-                    }
-                    onClick={() =>
-                      setPresetName(name)
-                    }
-                  >
-                    {PRESET_LABELS[name]}
-                  </button>
-                ))}
-              </section>
-            )}
-
-            {/* 年份模式 */}
-            {mode === "year" && (
-              <section className={styles.section}>
-                <h2>流传年份：{age} 年</h2>
-
-                <input
-                  type="range"
-                  min={0}
-                  max={50}
-                  value={age}
-                  onChange={e =>
-                    setAge(Number(e.target.value))
-                  }
-                />
-              </section>
-            )}
-
-            {/* 自定义模式 */}
-            {mode === "custom" && (
-              <section className={styles.section}>
-                <h2>自定义参数</h2>
-
-                <label>
-                  噪点与模糊：
-                  {customConfig.noise_params
-                    ?.package_level ?? 0}
-
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={
-                      customConfig.noise_params
-                        ?.package_level ?? 0
-                    }
-                    onChange={e =>
-                      setCustomConfig(prev => ({
-                        ...prev,
-                        noise_params: {
-                          green_level: 0,
-                          ...prev.noise_params,
-                          package_level:
-                            Number(e.target.value),
-                        },
-                      }))
-                    }
-                  />
-                </label>
-
-                <label>
-                  绿色偏移：
-                  {customConfig.noise_params
-                    ?.green_level ?? 0}
-
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={
-                      customConfig.noise_params
-                        ?.green_level ?? 0
-                    }
-                    onChange={e =>
-                      setCustomConfig(prev => ({
-                        ...prev,
-                        noise_params: {
-                          package_level: 0,
-                          ...prev.noise_params,
-                          green_level:
-                            Number(e.target.value),
-                        },
-                      }))
-                    }
-                  />
-                </label>
-
-                <label>
-                  压缩程度：
-                  {customConfig.compress_params
-                    ?.age ?? 0}
-
-                  <input
-                    type="range"
-                    min={0}
-                    max={50}
-                    value={
-                      customConfig.compress_params
-                        ?.age ?? 0
-                    }
-                    onChange={e => {
-                      const value =
-                        Number(e.target.value);
-
-                      setCustomConfig(prev => ({
-                        ...prev,
-                        compress_params:
-                          value === 0
-                            ? null
-                            : { age: value },
-                      }));
-                    }}
-                  />
-                </label>
-
-                <button onClick={handleReset}>
-                  重置参数
-                </button>
-              </section>
+            {isCustom && baseConfig && !loadingConfig && (
+              <CustomOptions
+                config={customConfig}
+                onChange={setCustomConfig}
+                onReset={handleReset}
+                selecting={selecting}
+                onSelectingChange={value =>
+                  setSelecting(value && !!file)
+                }
+              />
             )}
           </fieldset>
 
-          <button
-            className={styles.generate}
-            disabled={
-              !file ||
-              processing ||
-              (mode === "preset" && !presets)
-            }
-            onClick={handleGenerate}
-          >
-            {processing
-              ? "正在处理..."
-              : "生成包浆图片"}
-          </button>
+          <div className={styles.generateArea}>
+            <button
+              className={styles.generate}
+              disabled={
+                !file ||
+                !baseConfig ||
+                processing ||
+                loadingConfig
+              }
+              onClick={handleGenerate}
+            >
+              {processing
+                ? "正在处理..."
+                : loadingConfig
+                  ? "正在加载配方..."
+                  : "生成包浆图片"}
+            </button>
 
-          {error && (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          )}
-        </aside>
-
-        {/* 右侧预览区域 */}
-        <section className={styles.previewArea}>
-          <div className={styles.previewGrid}>
-            <div className={styles.previewCard}>
-              <h2>原始图片</h2>
-
-              <div className={styles.imageBox}>
-                {originalUrl ? (
-                  <img
-                    src={originalUrl}
-                    alt="原始图片"
-                  />
-                ) : (
-                  <span>请先上传图片</span>
-                )}
-              </div>
-            </div>
-
-            <div className={styles.previewCard}>
-              <h2>处理结果</h2>
-
-              <div className={styles.imageBox}>
-                {resultUrl ? (
-                  <img
-                    src={resultUrl}
-                    alt="包浆图片"
-                  />
-                ) : (
-                  <span>等待生成</span>
-                )}
-              </div>
-            </div>
+            {error && (
+              <p
+                className={styles.error}
+                role="alert"
+              >
+                {error}
+              </p>
+            )}
           </div>
-
-          <button
-            disabled={!resultUrl || processing}
-            onClick={handleDownload}
-          >
-            下载包浆图片
-          </button>
-        </section>
+        </aside>
       </div>
     </main>
   );

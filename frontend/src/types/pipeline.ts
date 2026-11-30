@@ -95,4 +95,9 @@ export type PresetCollection = Record<
 export type EditorMode =
     | "preset"
     | "year"
-    | "custom";
+
+//图片预览模式
+export type PreviewMode =
+    | "original"
+    | "result"
+    | "compare";

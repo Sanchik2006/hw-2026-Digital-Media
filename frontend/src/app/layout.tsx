@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "包浆图片生成器",
-  description: "让你的图片拥有互联网流传的痕迹",
+  description: "生成赛博包浆表情包",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
