@@ -1,91 +1,46 @@
-.preview {
+.images {
     display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-}
-
-.toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.toolbar h2 {
-    font-size: 24px;
-    font-weight: normal;
-}
-
-.tabs,
-.actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.active {
-    background: var(--foreground);
-    color: var(--background);
-}
-
-.stage {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 420px;
-    padding: 20px;
-    border: 2px dashed var(--foreground);
-    background-color: #f5f5f5;
-    background-image:
-        linear-gradient(45deg, #e8e8e8 25%, transparent 25%),
-        linear-gradient(-45deg, #e8e8e8 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #e8e8e8 75%),
-        linear-gradient(-45deg, transparent 75%, #e8e8e8 75%);
-    background-size: 24px 24px;
-    background-position:
-        0 0, 0 12px, 12px -12px, -12px 0;
-    overflow: hidden;
-}
-
-.dragging {
-    background: #ddd;
-    border-style: solid;
-}
-
-.placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    padding: 32px;
-    background: var(--background);
-    border: 2px solid var(--foreground);
-}
-
-.plus {
-    font-size: 48px;
-}
-
-.placeholder small {
-    font-size: 12px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    overflow-x: auto;
 }
 
 .imageFrame {
     position: relative;
-    display: inline-flex;
-    max-width: 100%;
+    flex-shrink: 0;
+    line-height: 0;
     user-select: none;
+
+    .imageFrame,
+    .result,
+    .placeholder {
+        flex-shrink: 0;
+    }
 }
 
-.imageFrame img {
+.imageFrame img,
+.result {
     display: block;
-    max-width: 100%;
-    max-height: 65vh;
-    width: auto;
-    height: auto;
+    flex-shrink: 0;
+    max-width: none;
+    max-height: none;
     object-fit: contain;
+
+    .imageFrame,
+    .result,
+    .placeholder {
+        flex-shrink: 0;
+    }
+}
+
+.placeholder {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .selecting {
@@ -97,55 +52,43 @@
     position: absolute;
     border: 2px dashed white;
     outline: 1px solid black;
-    background: rgba(0, 0, 0, 0.2);
+    background: rgba(255, 255, 255, 0.2);
     pointer-events: none;
+    box-sizing: border-box;
 }
 
-.compare {
-    position: relative;
-    display: inline-flex;
-    max-width: 100%;
-    overflow: hidden;
+.actions {
+    padding: 12px 0;
 }
 
-.compare img {
-    display: block;
-    max-width: 100%;
-    max-height: 65vh;
-    object-fit: contain;
+.actions button {
+    margin-right: 6px;
 }
 
-.compare .compareResult {
+/* 已完成框选的区域 */
+.region {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+    border: 2px solid blue;
+    background: rgba(0, 0, 0, 0.08);
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 10;
 }
 
-.compareLine {
+/* 正在拖动框选的区域 */
+.regionDraft {
+    border-style: dashed;
+}
+
+/* 区域编号 */
+.regionLabel {
     position: absolute;
     top: 0;
-    bottom: 0;
-    width: 2px;
-    background: white;
-    box-shadow: 0 0 0 1px black;
-    pointer-events: none;
-}
-
-.compareControl {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.compareControl input {
-    flex: 1;
-    min-width: 0;
-}
-
-@media (max-width: 900px) {
-    .stage {
-        min-height: 280px;
-    }
+    left: 0;
+    padding: 2px 4px;
+    background: red;
+    color: white;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
 }

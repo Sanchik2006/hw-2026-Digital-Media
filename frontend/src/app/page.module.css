@@ -1,151 +1,28 @@
 .page {
-    width: min(100% - 64px, 1440px);
-    margin: 0 auto;
+    width: 100%;
 }
 
 .header {
-    padding: 28px 0;
-    border-bottom: 3px solid var(--foreground);
-}
-
-.eyebrow {
-    font-size: 12px;
-    letter-spacing: 2px;
-    color: var(--muted);
+    padding: 20px 16px;
 }
 
 .header h1 {
-    font-size: 48px;
+    font-size: 40px;
     font-weight: normal;
-    line-height: 1.3;
-    text-shadow: 3px 3px 0 #bcbcbc;
+    text-shadow: 2px 2px 0 #aaaaaa;
 }
 
 .header p {
-    font-size: 24px;
-    margin-top: 8px;
-}
-
-.workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1.8fr) minmax(340px, 1fr);
-    align-items: start;
-    gap: 32px;
-    padding: 32px 0;
-}
-
-.previewArea {
-    position: sticky;
-    top: 24px;
-    min-width: 0;
-}
-
-.sidebar {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    max-height: calc(100dvh - 48px);
-    border: 2px solid var(--foreground);
-}
-
-.sidebarTitle {
-    padding: 16px;
-    background: var(--foreground);
-    color: var(--background);
-    font-size: 24px;
-    font-weight: normal;
+    margin-top: 6px;
 }
 
 .controls {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    min-width: 0;
-    min-height: 0;
-    padding: 20px;
     border: none;
-    overflow-y: auto;
-}
-
-.generateArea {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px;
-    border-top: 2px solid var(--foreground);
-}
-
-.generate {
-    width: 100%;
-    padding: 14px;
-    background: var(--foreground);
-    color: var(--background);
-    font-size: 24px;
-}
-
-.generate:hover:not(:disabled) {
-    background: #444;
-    color: white;
-}
-
-.fileInfo {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 16px;
-    font-size: 12px;
-    overflow-wrap: anywhere;
+    min-width: 0;
+    padding: 0 12px;
 }
 
 .error {
-    font-size: 12px;
-    padding: 12px;
-    border: 2px dashed var(--foreground);
-    white-space: pre-wrap;
+    padding: 8px 12px;
     overflow-wrap: anywhere;
-}
-
-.footer {
-    padding: 24px;
-    margin-bottom: 32px;
-    background: var(--foreground);
-    color: var(--background);
-}
-
-.footer h2 {
-    font-size: 24px;
-    font-weight: normal;
-    margin-bottom: 12px;
-}
-
-.footer p {
-    font-size: 12px;
-    margin-bottom: 8px;
-}
-
-.footer small {
-    font-size: 12px;
-    color: #bcbcbc;
-}
-
-@media (max-width: 900px) {
-    .page {
-        width: calc(100% - 32px);
-    }
-
-    .workspace {
-        grid-template-columns: 1fr;
-    }
-
-    .previewArea {
-        position: static;
-    }
-
-    .sidebar {
-        max-height: none;
-    }
-
-    .header h1 {
-        font-size: 36px;
-    }
 }

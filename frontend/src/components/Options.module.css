@@ -1,67 +1,68 @@
 .section {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-    font-size: 24px;
+    margin-bottom: 16px;
 }
 
 .section h2,
 .section h3 {
-    font-size: 24px;
+    font-size: inherit;
     font-weight: normal;
-}
-
-.sectionTitle {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.inline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
 }
 
 .section label {
     cursor: pointer;
 }
 
-.rangeField {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+.section>label {
+    display: block;
+    margin: 8px 0;
 }
 
-.rangeHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+.section label+label {
+    margin-left: 6px;
+}
+
+.section button {
+    margin: 4px 0;
+}
+
+.sectionTitle {
+    font-weight: bold;
+}
+
+.rangeField {
+    display: block;
+    margin: 12px 0;
+}
+
+.rangeField span {
+    display: block;
 }
 
 .rangeField input[type="range"] {
-    width: 100%;
+    display: block;
+    width: min(400px, 100%);
+    margin: 6px 0;
 }
+
+/* 像素风滑块 */
 
 .section input[type="range"] {
     appearance: none;
-    height: 24px;
+    height: 20px;
     background: transparent;
     cursor: pointer;
 }
 
 .section input[type="range"]::-webkit-slider-runnable-track {
-    height: 3px;
+    height: 2px;
     background: var(--foreground);
 }
 
 .section input[type="range"]::-webkit-slider-thumb {
     appearance: none;
-    width: 14px;
-    height: 24px;
-    margin-top: -10px;
+    width: 12px;
+    height: 20px;
+    margin-top: -9px;
     border: 2px solid var(--background);
     outline: 1px solid var(--foreground);
     border-radius: 0;
@@ -69,37 +70,38 @@
 }
 
 .section input[type="range"]::-moz-range-track {
-    height: 3px;
+    height: 2px;
     background: var(--foreground);
 }
 
 .section input[type="range"]::-moz-range-thumb {
-    width: 12px;
-    height: 22px;
+    width: 10px;
+    height: 18px;
     border-radius: 0;
+    border: 1px solid var(--background);
     background: var(--foreground);
-    border: 2px solid var(--background);
 }
+
+/* 像素风复选框与单选框 */
 
 .section input[type="checkbox"],
 .section input[type="radio"] {
     appearance: none;
     display: inline-grid;
     place-content: center;
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     border: 2px solid var(--foreground);
-    background: var(--background);
     vertical-align: middle;
-    margin-right: 6px;
+    margin-right: 4px;
     cursor: pointer;
 }
 
 .section input[type="checkbox"]:checked::before,
 .section input[type="radio"]:checked::before {
     content: "";
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
     background: var(--foreground);
 }
 
@@ -108,25 +110,37 @@
     outline-offset: 3px;
 }
 
-.section input[type="text"],
-.section select {
-    width: 100%;
-    min-width: 0;
-    padding: 8px;
-    border: 2px solid var(--foreground);
-    border-radius: 0;
-    background: var(--background);
+/* 自定义区域 */
+
+.customPanel {
+    padding: 12px;
+    background: #eeeeee;
+    color: #111111;
+    --foreground: #111111;
+    --background: #eeeeee;
 }
 
-.presetGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+.customPanel>section {
+    margin: 16px 0;
 }
 
-.presetGrid button {
-    font-size: 24px;
-    padding: 8px;
+.customPanel>section+section {
+    padding-top: 12px;
+    border-top: 1px solid #cccccc;
+}
+
+.watermarkCard {
+    margin: 12px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #999999;
+}
+
+.rangeHeader {
+    margin-bottom: 8px;
+}
+
+.inline {
+    margin: 8px 0;
 }
 
 .active {
@@ -134,47 +148,10 @@
     color: var(--background);
 }
 
-.customToggle {
-    padding-top: 16px;
-    border-top: 2px solid var(--foreground);
-}
-
-.customPanel {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 16px;
-    background: var(--panel);
-    border: 1px solid var(--foreground);
-}
-
-.customPanel>section+section {
-    padding-top: 20px;
-    border-top: 1px dashed var(--foreground);
-}
-
-.watermarkCard {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 12px;
-    border: 1px solid var(--foreground);
-    background: var(--background);
-}
-
-.watermarkCard button {
-    font-size: 12px;
-}
-
 .details {
-    padding: 12px;
-    border: 1px dashed var(--foreground);
+    margin: 12px 0;
 }
 
 .details summary {
     cursor: pointer;
-}
-
-.details[open]>*+* {
-    margin-top: 16px;
 }

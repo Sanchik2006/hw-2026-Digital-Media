@@ -179,42 +179,6 @@ export default function Home() {
     }));
   }
 
-  // 监听粘贴图片
-  useEffect(() => {
-    function handlePaste(e: ClipboardEvent) {
-      if (processing) return;
-
-      const target = e.target;
-
-      // 编辑文字时不拦截粘贴
-      if (
-        target instanceof HTMLElement &&
-        (
-          target.matches("input, textarea") ||
-          target.isContentEditable
-        )
-      ) {
-        return;
-      }
-
-      const item = Array.from(
-        e.clipboardData?.items ?? []
-      ).find(item => item.type.startsWith("image/"));
-
-      const pastedFile = item?.getAsFile();
-
-      if (pastedFile) {
-        e.preventDefault();
-        handleSelectFile(pastedFile);
-      }
-    }
-
-    window.addEventListener("paste", handlePaste);
-
-    return () =>
-      window.removeEventListener("paste", handlePaste);
-  }, [processing]);
-
   // 开启或关闭自定义
   function handleCustomChange(enabled: boolean) {
     if (enabled && !baseConfig) return;
@@ -303,98 +267,68 @@ export default function Home() {
         <h1>包浆图片生成器</h1>
       </header>
 
-      <div className={styles.workspace}>
-        {/* 左侧图片工作区 */}
-        <div className={styles.previewArea}>
-          <ImagePreview
-            originalUrl={originalUrl}
-            resultUrl={resultUrl}
-            disabled={processing}
-            selecting={isCustom && selecting}
-            regions={
-              isCustom
-                ? customConfig.remove_params?.regions ?? []
-                : []
+      {/* 原图、结果图和图片操作按钮 */}
+      <ImagePreview
+        originalUrl={originalUrl}
+        resultUrl={resultUrl}
+        disabled={processing}
+        selecting={isCustom && selecting}
+        regions={
+          isCustom
+            ? customConfig.remove_params?.regions ?? []
+            : []
+        }
+        onSelectFile={handleSelectFile}
+        onAddRegion={handleAddRegion}
+        onGenerate={handleGenerate}
+        onDownload={handleDownload}
+        processing={processing}
+        canGenerate={
+          !!file &&
+          !!baseConfig &&
+          !loadingConfig &&
+          !processing
+        }
+      />
+
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+
+      {/* 参数操作区 */}
+      <fieldset
+        disabled={processing}
+        className={styles.controls}
+      >
+        <BasicOptions
+          mode={mode}
+          age={age}
+          presetName={presetName}
+          isCustom={isCustom}
+          onModeChange={setMode}
+          onAgeChange={setAge}
+          onPresetChange={setPresetName}
+          onCustomChange={handleCustomChange}
+        />
+
+        {loadingConfig && (
+          <p>正在加载配方...</p>
+        )}
+
+        {isCustom && baseConfig && !loadingConfig && (
+          <CustomOptions
+            config={customConfig}
+            onChange={setCustomConfig}
+            onReset={handleReset}
+            selecting={selecting}
+            onSelectingChange={value =>
+              setSelecting(value && !!file)
             }
-            onSelectFile={handleSelectFile}
-            onAddRegion={handleAddRegion}
-            onDownload={handleDownload}
           />
-
-          {file && (
-            <div className={styles.fileInfo}>
-              <span>{file.name}</span>
-
-              <span>
-                {(file.size / 1024).toFixed(1)} KB
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* 右侧参数工作区 */}
-        <aside className={styles.sidebar}>
-          <h2 className={styles.sidebarTitle}>
-            参数
-          </h2>
-
-          <fieldset
-            disabled={processing}
-            className={styles.controls}
-          >
-            <BasicOptions
-              mode={mode}
-              age={age}
-              presetName={presetName}
-              isCustom={isCustom}
-              onModeChange={setMode}
-              onAgeChange={setAge}
-              onPresetChange={setPresetName}
-              onCustomChange={handleCustomChange}
-            />
-
-            {isCustom && baseConfig && !loadingConfig && (
-              <CustomOptions
-                config={customConfig}
-                onChange={setCustomConfig}
-                onReset={handleReset}
-                selecting={selecting}
-                onSelectingChange={value =>
-                  setSelecting(value && !!file)
-                }
-              />
-            )}
-          </fieldset>
-
-          <div className={styles.generateArea}>
-            <button
-              className={styles.generate}
-              disabled={
-                !file ||
-                !baseConfig ||
-                processing ||
-                loadingConfig
-              }
-              onClick={handleGenerate}
-            >
-              {processing
-                ? "正在处理..."
-                : loadingConfig
-                  ? "正在加载配方..."
-                  : "生成包浆图片"}
-            </button>
-
-            {error && (
-              <p
-                className={styles.error}
-                role="alert"
-              >
-                {error}
-              </p>
-            )}
-          </div>
-        </aside>
-      </div>
+        )}
+      </fieldset>
     </main>
   );
 }

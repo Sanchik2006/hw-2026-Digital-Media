@@ -1,4 +1,3 @@
-//公共的滑块组件
 import styles from "./Options.module.css";
 
 interface Props {
@@ -17,15 +16,12 @@ export default function RangeField({
     min,
     max,
     step = 1,
-    unit = "",//单位
+    unit = "",
     onChange,
 }: Props) {
     return (
         <label className={styles.rangeField}>
-            <span className={styles.rangeHeader}>
-                <span>{label}</span>
-                <span>{value}{unit}</span>
-            </span>
+            <span>{label}</span>
 
             <input
                 type="range"
@@ -37,6 +33,8 @@ export default function RangeField({
                     onChange(Number(e.target.value))
                 }
             />
+
+            <span>{value}{unit}</span>
         </label>
     );
 }

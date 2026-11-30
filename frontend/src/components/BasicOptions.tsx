@@ -1,4 +1,3 @@
-//基础配方组件
 import type {
     EditorMode,
     PresetName,
@@ -16,17 +15,31 @@ interface Props {
     onModeChange: (mode: EditorMode) => void;
     onAgeChange: (age: number) => void;
     onPresetChange: (name: PresetName) => void;
-    onCustomChange: (enabeld: boolean) => void;
+    onCustomChange: (enabled: boolean) => void;
 }
 
 export default function BasicOptions({
-    mode, age, presetName, isCustom, onModeChange, onAgeChange, onPresetChange, onCustomChange
+    mode,
+    age,
+    presetName,
+    isCustom,
+    onModeChange,
+    onAgeChange,
+    onPresetChange,
+    onCustomChange,
 }: Props) {
     return (
         <section className={styles.section}>
-            <h2>基础选项</h2>
-
-            <div className={styles.inline}>
+            <div className="">
+                <label>
+                    <input
+                        type="radio"
+                        name="editor-mode"
+                        checked={mode === "preset"}
+                        onChange={() => onModeChange("preset")}
+                    />
+                    预设配方
+                </label>
                 <label>
                     <input
                         type="radio"
@@ -36,15 +49,15 @@ export default function BasicOptions({
                     />
                     流传年份
                 </label>
-
-                <label>
+                <label style={{ marginLeft: "50px" }}>
                     <input
-                        type="radio"
-                        name="editor-mode"
-                        checked={mode === "preset"}
-                        onChange={() => onModeChange("preset")}
+                        type="checkbox"
+                        checked={isCustom}
+                        onChange={e =>
+                            onCustomChange(e.target.checked)
+                        }
                     />
-                    固定程度
+                    高级
                 </label>
             </div>
 
@@ -60,35 +73,26 @@ export default function BasicOptions({
             )}
 
             {mode === "preset" && (
-                <div className={styles.presetGrid}>
+                <div>
+                    <p>包浆程度</p>
+
                     {(
                         Object.keys(PRESET_LABELS) as PresetName[]
                     ).map(name => (
-                        <button
-                            key={name}
-                            className={
-                                presetName === name
-                                    ? styles.active
-                                    : ""
-                            }
-                            onClick={() => onPresetChange(name)}
-                        >
+                        <label key={name}>
+                            <input
+                                type="radio"
+                                name="preset-name"
+                                checked={presetName === name}
+                                onChange={() =>
+                                    onPresetChange(name)
+                                }
+                            />
                             {PRESET_LABELS[name]}
-                        </button>
+                        </label>
                     ))}
                 </div>
             )}
-
-            <label className={styles.customToggle}>
-                <input
-                    type="checkbox"
-                    checked={isCustom}
-                    onChange={e =>
-                        onCustomChange(e.target.checked)
-                    }
-                />
-                自定义选项
-            </label>
         </section>
-    )
+    );
 }
