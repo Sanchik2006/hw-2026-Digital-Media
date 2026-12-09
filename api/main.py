@@ -17,7 +17,7 @@ from fastapi.middleware.cors import (
 )
 from pydantic import ValidationError #捕获Pydantic校验异常
 
-from integrate import (
+from Integrate import (
     apply_pipeline,
     get_preset,
     get_year_preset,

@@ -33,7 +33,7 @@ def color_shift_green(img_array: np.ndarray, green_strength: float) -> np.ndarra
 
 
 def apply_patina_effect(
-    input_img: np.ndarry,#输入np.ndarry图像并在后续转为pillow
+    input_img: np.ndarray,#输入np.ndarray图像并在后续转为pillow
     package_level: float,
     green_level: float = 0.5
 ) -> Image.Image:
